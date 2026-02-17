@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘 공부량 분석</title>
+  <style>
+    :root {
+      --bg: #f7f4ea;
+      --ink: #1d2a2f;
+      --accent: #0f7b6c;
+      --accent-soft: #d8f0eb;
+      --line: #d7d2c4;
+      --warn: #c25b3c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 20%, #fff8df 0, #fff8df 12%, transparent 13%),
+        radial-gradient(circle at 85% 10%, #e4f5f1 0, #e4f5f1 14%, transparent 15%),
+        var(--bg);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 28px auto;
+      padding: 0 16px 32px;
+    }
+    .title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+      letter-spacing: -0.02em;
+    }
+    .date {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 600;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      box-shadow: 0 4px 10px rgba(26, 40, 45, 0.05);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 8px;
+    }
+    input, button {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+    input:focus {
+      outline: 2px solid #9fd4cb;
+      border-color: #9fd4cb;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(0.95); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .card {
+      background: #fbfbfa;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .label {
+      font-size: 12px;
+      color: #4a575a;
+      margin-bottom: 6px;
+    }
+    .value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .target-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+    .target-row input {
+      max-width: 120px;
+      padding: 8px 10px;
+    }
+    .progress-wrap {
+      height: 12px;
+      background: #f1efe7;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #0f7b6c, #25b39f);
+      transition: width 0.3s ease;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+    }
+    .list {
+      display: grid;
+      gap: 8px;
+      max-height: 320px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+    }
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .subject { font-weight: 700; }
+    .minutes { color: #4f5f63; font-size: 13px; }
+    .del {
+      background: #fff6f4;
+      color: var(--warn);
+      border: 1px solid #efb6a7;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .bars {
+      display: flex;
+      align-items: end;
+      gap: 10px;
+      min-height: 220px;
+      border-bottom: 1px solid var(--line);
+      padding: 8px 0;
+      overflow-x: auto;
+    }
+    .bar-wrap {
+      min-width: 60px;
+      text-align: center;
+    }
+    .bar {
+      width: 42px;
+      margin: 0 auto;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, #2bb89f, #0f7b6c);
+      transition: height 0.25s ease;
+    }
+    .bar-label {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #38464a;
+      word-break: break-word;
+    }
+    .bar-min {
+      font-size: 11px;
+      color: #56666a;
+      margin-top: 4px;
+    }
+    .empty {
+      color: #5b696d;
+      font-size: 14px;
+      padding: 14px 0;
+    }
+    @media (max-width: 840px) {
+      .two-col { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">
+      <h1>오늘 공부량 분석</h1>
+      <div class="date" id="datePill"></div>
+    </div>
+
+    <section class="panel">
+      <div class="form-grid">
+        <input id="subjectInput" placeholder="과목 입력 (예: 수학)" />
+        <input id="minutesInput" type="number" min="1" placeholder="분 단위" />
+        <button id="addBtn">기록 추가</button>
+      </div>
+      <div class="target-row">
+        <span>목표 공부 시간(분):</span>
+        <input id="targetInput" type="number" min="1" value="300">
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="stats">
+        <div class="card">
+          <div class="label">총 공부 시간</div>
+          <div class="value" id="totalValue">0분</div>
+        </div>
+        <div class="card">
+          <div class="label">기록 개수</div>
+          <div class="value" id="countValue">0개</div>
+        </div>
+        <div class="card">
+          <div class="label">목표 달성률</div>
+          <div class="value" id="rateValue">0%</div>
+          <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel">
+        <h3>오늘 기록</h3>
+        <div class="list" id="recordList"></div>
+      </section>
+
+      <section class="panel">
+        <h3>과목별 분포</h3>
+        <div class="bars" id="bars"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const storageKey = "study-log-" + todayKey;
+    const targetKey = "study-target-" + todayKey;
+
+    const datePill = document.getElementById("datePill");
+    const subjectInput = document.getElementById("subjectInput");
+    const minutesInput = document.getElementById("minutesInput");
+    const addBtn = document.getElementById("addBtn");
+    const recordList = document.getElementById("recordList");
+    const bars = document.getElementById("bars");
+    const totalValue = document.getElementById("totalValue");
+    const countValue = document.getElementById("countValue");
+    const rateValue = document.getElementById("rateValue");
+    const progressBar = document.getElementById("progressBar");
+    const targetInput = document.getElementById("targetInput");
+
+    const fmt = new Intl.DateTimeFormat("ko-KR", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "short"
+    });
+    datePill.textContent = fmt.format(new Date());
+
+    function loadRecords() {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return [];
+      try { return JSON.parse(raw); } catch { return []; }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(storageKey, JSON.stringify(records));
+    }
+
+    function loadTarget() {
+      const t = Number(localStorage.getItem(targetKey));
+      return Number.isFinite(t) && t > 0 ? t : 300;
+    }
+
+    function saveTarget(v) {
+      localStorage.setItem(targetKey, String(v));
+    }
+
+    function groupedBySubject(records) {
+      const map = new Map();
+      for (const r of records) {
+        map.set(r.subject, (map.get(r.subject) || 0) + r.minutes);
+      }
+      return [...map.entries()].sort((a, b) => b[1] - a[1]);
+    }
+
+    function render() {
+      const records = loadRecords();
+      const target = Math.max(1, Number(targetInput.value) || 300);
+      const total = records.reduce((acc, r) => acc + r.minutes, 0);
+      const rate = Math.min(100, Math.round((total / target) * 100));
+
+      totalValue.textContent = total + "분";
+      countValue.textContent = records.length + "개";
+      rateValue.textContent = rate + "%";
+      progressBar.style.width = rate + "%";
+
+      if (!records.length) {
+        recordList.innerHTML = '<div class="empty">아직 기록이 없습니다. 첫 기록을 추가해 보세요.</div>';
+      } else {
+        recordList.innerHTML = records.map((r, i) => {
+          return (
+            '<div class="item">' +
+              '<div class="meta">' +
+                '<div class="subject">' + esc(r.subject) + '</div>' +
+                '<div class="minutes">' + r.minutes + '분</div>' +
+              '</div>' +
+              '<button class="del" data-i="' + i + '">삭제</button>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      const group = groupedBySubject(records);
+      if (!group.length) {
+        bars.innerHTML = '<div class="empty">과목별 그래프가 여기에 표시됩니다.</div>';
+      } else {
+        const max = group[0][1];
+        bars.innerHTML = group.map(([subject, mins]) => {
+          const h = Math.max(16, Math.round((mins / max) * 180));
+          return (
+            '<div class="bar-wrap">' +
+              '<div class="bar" style="height:' + h + 'px"></div>' +
+              '<div class="bar-min">' + mins + '분</div>' +
+              '<div class="bar-label">' + esc(subject) + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    addBtn.addEventListener("click", () => {
+      const subject = subjectInput.value.trim();
+      const minutes = Number(minutesInput.value);
+      if (!subject) return alert("과목을 입력해 주세요.");
+      if (!Number.isFinite(minutes) || minutes <= 0) return alert("공부 시간을 분 단위로 입력해 주세요.");
+      const records = loadRecords();
+      records.unshift({ subject, minutes: Math.round(minutes), createdAt: Date.now() });
+      saveRecords(records);
+      subjectInput.value = "";
+      minutesInput.value = "";
+      render();
+      subjectInput.focus();
+    });
+
+    recordList.addEventListener("click", (e) => {
+      if (!(e.target instanceof HTMLElement)) return;
+      if (!e.target.matches(".del")) return;
+      const i = Number(e.target.dataset.i);
+      if (!Number.isInteger(i)) return;
+      const records = loadRecords();
+      records.splice(i, 1);
+      saveRecords(records);
+      render();
+    });
+
+    targetInput.addEventListener("change", () => {
+      const v = Math.max(1, Number(targetInput.value) || 300);
+      targetInput.value = String(v);
+      saveTarget(v);
+      render();
+    });
+
+    targetInput.value = String(loadTarget());
+    render();
+  </script>
+</body>
+</html>
