@@ -1,401 +1,913 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>오늘 공부량 분석</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>오늘 공부량 분석기</title>
   <style>
-    :root {
-      --bg: #f7f4ea;
-      --ink: #1d2a2f;
-      --accent: #0f7b6c;
-      --accent-soft: #d8f0eb;
-      --line: #d7d2c4;
-      --warn: #c25b3c;
+    :root{
+      --bg:#0b0f17;
+      --card:#121a27;
+      --card2:#0f1622;
+      --text:#e9eef8;
+      --muted:#9fb0c9;
+      --line:rgba(255,255,255,.08);
+      --good:#37d67a;
+      --bad:#ff4d6d;
+      --warn:#ffb703;
+      --accent:#6ea8fe;
+      --shadow: 0 14px 40px rgba(0,0,0,.35);
+      --radius: 18px;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      color: var(--ink);
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif;
+      color:var(--text);
       background:
-        radial-gradient(circle at 15% 20%, #fff8df 0, #fff8df 12%, transparent 13%),
-        radial-gradient(circle at 85% 10%, #e4f5f1 0, #e4f5f1 14%, transparent 15%),
+        radial-gradient(1100px 650px at 15% 10%, rgba(110,168,254,.14), transparent 55%),
+        radial-gradient(900px 520px at 85% 15%, rgba(55,214,122,.10), transparent 55%),
+        radial-gradient(900px 520px at 60% 95%, rgba(255,77,109,.08), transparent 55%),
         var(--bg);
-      min-height: 100vh;
     }
-    .wrap {
-      max-width: 980px;
-      margin: 28px auto;
-      padding: 0 16px 32px;
+
+    .wrap{max-width:1100px; margin:0 auto; padding:26px 18px 60px;}
+
+    header{
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:14px; margin-bottom:18px;
     }
-    .title {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: end;
-      margin-bottom: 14px;
+    .title{
+      display:flex; flex-direction:column; gap:8px;
     }
-    h1 {
-      margin: 0;
-      font-size: clamp(1.6rem, 2.4vw, 2.2rem);
-      letter-spacing: -0.02em;
+    h1{margin:0; font-size:22px; letter-spacing:-.2px}
+    .subtitle{color:var(--muted); font-size:13px; line-height:1.4}
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 12px; border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      color:var(--muted);
+      font-size:12px;
+      user-select:none;
     }
-    .date {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-weight: 600;
+    .pill b{color:var(--text)}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap:16px;
     }
-    .panel {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 12px;
-      box-shadow: 0 4px 10px rgba(26, 40, 45, 0.05);
+
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr;}
     }
-    .form-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr auto;
-      gap: 8px;
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
     }
-    input, button {
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      padding: 10px 12px;
-      font-size: 15px;
+
+    .card .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      background:rgba(0,0,0,.15);
     }
-    input:focus {
-      outline: 2px solid #9fd4cb;
-      border-color: #9fd4cb;
+    .card .hd h2{margin:0; font-size:14px; color:var(--text); letter-spacing:-.2px}
+    .card .bd{padding:14px 16px;}
+
+    .row{display:grid; grid-template-columns: 1fr 1fr; gap:10px;}
+    .row3{display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;}
+    @media (max-width: 520px){
+      .row, .row3{grid-template-columns:1fr;}
     }
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
+
+    label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px}
+    input, select{
+      width:100%;
+      padding:11px 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.18);
+      color:var(--text);
+      outline:none;
     }
-    button:hover { filter: brightness(0.95); }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+    input:focus, select:focus{border-color:rgba(110,168,254,.55); box-shadow:0 0 0 4px rgba(110,168,254,.12)}
+
+    .btns{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+    button{
+      border:none;
+      border-radius:12px;
+      padding:11px 12px;
+      cursor:pointer;
+      background:rgba(110,168,254,.22);
+      color:var(--text);
+      font-weight:650;
+      letter-spacing:-.1px;
+      border:1px solid rgba(110,168,254,.35);
     }
-    .card {
-      background: #fbfbfa;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
+    button.secondary{
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      color:var(--muted);
+      font-weight:600;
     }
-    .label {
-      font-size: 12px;
-      color: #4a575a;
-      margin-bottom: 6px;
+    button.danger{
+      background:rgba(255,77,109,.14);
+      border:1px solid rgba(255,77,109,.28);
+      color:var(--text);
     }
-    .value {
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+
+    .help{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
     }
-    .target-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-top: 6px;
-      font-size: 14px;
+
+    .table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:12px;
+      overflow:hidden;
+      border-radius:12px;
+      border:1px solid var(--line);
     }
-    .target-row input {
-      max-width: 120px;
-      padding: 8px 10px;
+    .table th, .table td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--line);
+      text-align:left;
+      vertical-align:middle;
     }
-    .progress-wrap {
-      height: 12px;
-      background: #f1efe7;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      margin-top: 10px;
+    .table th{color:var(--muted); font-weight:650; background:rgba(0,0,0,.18)}
+    .table tr:last-child td{border-bottom:none}
+
+    .badge{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 9px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      font-size:11px;
+      color:var(--muted);
+      background:rgba(0,0,0,.14);
     }
-    .progress-bar {
-      height: 100%;
-      width: 0;
-      background: linear-gradient(90deg, #0f7b6c, #25b39f);
-      transition: width 0.3s ease;
+    .badge.good{border-color:rgba(55,214,122,.35); background:rgba(55,214,122,.10); color:#c9f6dc;}
+    .badge.bad{border-color:rgba(255,77,109,.35); background:rgba(255,77,109,.10); color:#ffd0d9;}
+    .badge.warn{border-color:rgba(255,183,3,.35); background:rgba(255,183,3,.10); color:#ffe3a3;}
+
+    .metrics{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
     }
-    .two-col {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 10px;
+    @media (max-width: 980px){
+      .metrics{grid-template-columns: repeat(2, 1fr)}
     }
-    .list {
-      display: grid;
-      gap: 8px;
-      max-height: 320px;
-      overflow: auto;
-      padding-right: 4px;
+
+    .metric{
+      background:rgba(0,0,0,.14);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px;
+      min-height:84px;
     }
-    .item {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #fff;
+    .metric .k{font-size:11px; color:var(--muted); margin-bottom:6px}
+    .metric .v{font-size:18px; font-weight:800; letter-spacing:-.2px}
+    .metric .s{margin-top:6px; font-size:11px; color:var(--muted)}
+
+    .flex{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+
+    .bar{
+      height:10px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      border-radius:999px;
+      overflow:hidden;
     }
-    .meta {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+    .bar > i{
+      display:block;
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, rgba(110,168,254,.9), rgba(55,214,122,.9));
     }
-    .subject { font-weight: 700; }
-    .minutes { color: #4f5f63; font-size: 13px; }
-    .del {
-      background: #fff6f4;
-      color: var(--warn);
-      border: 1px solid #efb6a7;
-      padding: 7px 10px;
-      font-size: 13px;
+
+    canvas{
+      width:100%;
+      height:260px;
+      display:block;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.08));
     }
-    .bars {
-      display: flex;
-      align-items: end;
-      gap: 10px;
-      min-height: 220px;
-      border-bottom: 1px solid var(--line);
-      padding: 8px 0;
-      overflow-x: auto;
+
+    .insight{
+      margin-top:12px;
+      padding:12px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.14);
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.55;
     }
-    .bar-wrap {
-      min-width: 60px;
-      text-align: center;
+    .insight b{color:var(--text)}
+
+    .muted{color:var(--muted)}
+    .right{display:flex; gap:10px; align-items:center}
+
+    .toast{
+      position:fixed;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:16px;
+      background:rgba(18,26,39,.92);
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:10px 12px;
+      box-shadow:var(--shadow);
+      color:var(--muted);
+      font-size:12px;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .18s ease;
     }
-    .bar {
-      width: 42px;
-      margin: 0 auto;
-      border-radius: 8px 8px 0 0;
-      background: linear-gradient(180deg, #2bb89f, #0f7b6c);
-      transition: height 0.25s ease;
-    }
-    .bar-label {
-      margin-top: 8px;
-      font-size: 12px;
-      color: #38464a;
-      word-break: break-word;
-    }
-    .bar-min {
-      font-size: 11px;
-      color: #56666a;
-      margin-top: 4px;
-    }
-    .empty {
-      color: #5b696d;
-      font-size: 14px;
-      padding: 14px 0;
-    }
-    @media (max-width: 840px) {
-      .two-col { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: 1fr; }
-      .form-grid { grid-template-columns: 1fr; }
-      button { width: 100%; }
-    }
+    .toast.show{opacity:1}
+
+    .sr{position:absolute;left:-9999px}
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="title">
-      <h1>오늘 공부량 분석</h1>
-      <div class="date" id="datePill"></div>
-    </div>
-
-    <section class="panel">
-      <div class="form-grid">
-        <input id="subjectInput" placeholder="과목 입력 (예: 수학)" />
-        <input id="minutesInput" type="number" min="1" placeholder="분 단위" />
-        <button id="addBtn">기록 추가</button>
-      </div>
-      <div class="target-row">
-        <span>목표 공부 시간(분):</span>
-        <input id="targetInput" type="number" min="1" value="300">
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="stats">
-        <div class="card">
-          <div class="label">총 공부 시간</div>
-          <div class="value" id="totalValue">0분</div>
-        </div>
-        <div class="card">
-          <div class="label">기록 개수</div>
-          <div class="value" id="countValue">0개</div>
-        </div>
-        <div class="card">
-          <div class="label">목표 달성률</div>
-          <div class="value" id="rateValue">0%</div>
-          <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <header>
+      <div class="title">
+        <h1>📊 오늘 공부량 분석기 (단일 파일)</h1>
+        <div class="subtitle">
+          입력 → 저장(로컬) → 분석(기전 기반 지표) → 시각화. 
+          <span class="muted">(브라우저 LocalStorage 사용)</span>
         </div>
       </div>
-    </section>
+      <div class="right">
+        <div class="pill" title="오늘 날짜 기준으로 데이터가 묶입니다.">
+          <span>📅</span><b id="todayLabel">-</b>
+        </div>
+      </div>
+    </header>
 
-    <div class="two-col">
-      <section class="panel">
-        <h3>오늘 기록</h3>
-        <div class="list" id="recordList"></div>
+    <div class="grid">
+      <!-- LEFT: 입력/로그 -->
+      <section class="card" aria-label="입력">
+        <div class="hd">
+          <h2>입력</h2>
+          <span class="badge" id="countBadge">0개 항목</span>
+        </div>
+        <div class="bd">
+          <div class="row">
+            <div>
+              <label for="subject">과목</label>
+              <input id="subject" placeholder="예: 수학" maxlength="30" />
+            </div>
+            <div>
+              <label for="focus">집중도 (0~10)</label>
+              <input id="focus" type="number" min="0" max="10" step="0.5" value="7" />
+            </div>
+          </div>
+
+          <div class="row3" style="margin-top:10px">
+            <div>
+              <label for="planned">목표량</label>
+              <input id="planned" type="number" min="0" step="0.01" value="10" />
+            </div>
+            <div>
+              <label for="actual">실제량</label>
+              <input id="actual" type="number" min="0" step="0.01" value="8" />
+            </div>
+            <div>
+              <label for="time">공부시간 (분)</label>
+              <input id="time" type="number" min="1" step="1" value="60" />
+            </div>
+          </div>
+
+          <div class="btns">
+            <button id="addBtn">+ 추가</button>
+            <button class="secondary" id="analyzeBtn">분석 갱신</button>
+            <button class="secondary" id="exportBtn">CSV 내보내기</button>
+            <button class="danger" id="clearBtn">오늘 기록 삭제</button>
+          </div>
+
+          <div class="help">
+            <b>지표 기전:</b> Output은 <span class="muted">(시간 × 집중)</span>에 의해 제한됨. 단순 “달성률”만 보면
+            <span class="muted">시간을 과투입해서 만든 달성</span>과 <span class="muted">짧은 시간에 만든 달성</span>이 구분되지 않음.
+            따라서 <span class="muted">시간 대비 산출</span>과 <span class="muted">집중 보정 효율</span>, <span class="muted">비효율 점수</span>를 함께 봄.
+          </div>
+
+          <div style="margin-top:14px; overflow:auto">
+            <table class="table" aria-label="오늘 기록">
+              <thead>
+                <tr>
+                  <th>과목</th>
+                  <th>목표</th>
+                  <th>실제</th>
+                  <th>분</th>
+                  <th>집중</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="logBody">
+                <!-- rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
-      <section class="panel">
-        <h3>과목별 분포</h3>
-        <div class="bars" id="bars"></div>
+      <!-- RIGHT: 결과/시각화 -->
+      <section class="card" aria-label="분석 결과">
+        <div class="hd">
+          <h2>결과</h2>
+          <div class="flex">
+            <span class="badge" id="statusBadge">대기</span>
+            <span class="badge" title="전체 평균 효율(집중 보정)">Σ</span>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="metrics">
+            <div class="metric">
+              <div class="k">총 공부시간</div>
+              <div class="v" id="mTotalTime">-</div>
+              <div class="s">time (min) 합</div>
+            </div>
+            <div class="metric">
+              <div class="k">총 실제량</div>
+              <div class="v" id="mTotalActual">-</div>
+              <div class="s">actual 합</div>
+            </div>
+            <div class="metric">
+              <div class="k">달성률(가중)</div>
+              <div class="v" id="mAmountRatio">-</div>
+              <div class="s">Σactual / Σplanned</div>
+            </div>
+            <div class="metric">
+              <div class="k">집중 보정 효율</div>
+              <div class="v" id="mFocusEff">-</div>
+              <div class="s">output/time × focus</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="flex" style="justify-content:space-between; margin-bottom:8px">
+              <div class="muted" style="font-size:12px">비효율 점수 (0=좋음, 1=나쁨)</div>
+              <div class="badge" id="mIneffBadge">-</div>
+            </div>
+            <div class="bar" aria-label="비효율 바">
+              <i id="ineffBar"></i>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <canvas id="chart" width="1100" height="520" aria-label="과목별 효율 차트"></canvas>
+          </div>
+
+          <div class="insight" id="insight">
+            기록을 추가하면 자동으로 요약 인사이트가 생성된다.
+          </div>
+        </div>
       </section>
     </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">저장됨</div>
   </div>
 
   <script>
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const storageKey = "study-log-" + todayKey;
-    const targetKey = "study-target-" + todayKey;
+    // -------------------------------
+    // Storage + 날짜 키
+    // -------------------------------
+    const pad2 = (n) => String(n).padStart(2,'0');
+    const todayKey = () => {
+      const d = new Date();
+      // Asia/Seoul 기준을 엄밀히 맞추려면 Intl 사용이 필요하지만, 로컬 컴퓨터가 한국이면 그대로 OK.
+      return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+    };
+    const STORAGE_PREFIX = 'study_analyzer_v1:';
+    const storageKey = () => STORAGE_PREFIX + todayKey();
 
-    const datePill = document.getElementById("datePill");
-    const subjectInput = document.getElementById("subjectInput");
-    const minutesInput = document.getElementById("minutesInput");
-    const addBtn = document.getElementById("addBtn");
-    const recordList = document.getElementById("recordList");
-    const bars = document.getElementById("bars");
-    const totalValue = document.getElementById("totalValue");
-    const countValue = document.getElementById("countValue");
-    const rateValue = document.getElementById("rateValue");
-    const progressBar = document.getElementById("progressBar");
-    const targetInput = document.getElementById("targetInput");
+    const $ = (id) => document.getElementById(id);
 
-    const fmt = new Intl.DateTimeFormat("ko-KR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      weekday: "short"
-    });
-    datePill.textContent = fmt.format(new Date());
-
-    function loadRecords() {
-      const raw = localStorage.getItem(storageKey);
-      if (!raw) return [];
-      try { return JSON.parse(raw); } catch { return []; }
+    function toast(msg){
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'), 1100);
     }
 
-    function saveRecords(records) {
-      localStorage.setItem(storageKey, JSON.stringify(records));
-    }
-
-    function loadTarget() {
-      const t = Number(localStorage.getItem(targetKey));
-      return Number.isFinite(t) && t > 0 ? t : 300;
-    }
-
-    function saveTarget(v) {
-      localStorage.setItem(targetKey, String(v));
-    }
-
-    function groupedBySubject(records) {
-      const map = new Map();
-      for (const r of records) {
-        map.set(r.subject, (map.get(r.subject) || 0) + r.minutes);
-      }
-      return [...map.entries()].sort((a, b) => b[1] - a[1]);
-    }
-
-    function render() {
-      const records = loadRecords();
-      const target = Math.max(1, Number(targetInput.value) || 300);
-      const total = records.reduce((acc, r) => acc + r.minutes, 0);
-      const rate = Math.min(100, Math.round((total / target) * 100));
-
-      totalValue.textContent = total + "분";
-      countValue.textContent = records.length + "개";
-      rateValue.textContent = rate + "%";
-      progressBar.style.width = rate + "%";
-
-      if (!records.length) {
-        recordList.innerHTML = '<div class="empty">아직 기록이 없습니다. 첫 기록을 추가해 보세요.</div>';
-      } else {
-        recordList.innerHTML = records.map((r, i) => {
-          return (
-            '<div class="item">' +
-              '<div class="meta">' +
-                '<div class="subject">' + esc(r.subject) + '</div>' +
-                '<div class="minutes">' + r.minutes + '분</div>' +
-              '</div>' +
-              '<button class="del" data-i="' + i + '">삭제</button>' +
-            '</div>'
-          );
-        }).join("");
-      }
-
-      const group = groupedBySubject(records);
-      if (!group.length) {
-        bars.innerHTML = '<div class="empty">과목별 그래프가 여기에 표시됩니다.</div>';
-      } else {
-        const max = group[0][1];
-        bars.innerHTML = group.map(([subject, mins]) => {
-          const h = Math.max(16, Math.round((mins / max) * 180));
-          return (
-            '<div class="bar-wrap">' +
-              '<div class="bar" style="height:' + h + 'px"></div>' +
-              '<div class="bar-min">' + mins + '분</div>' +
-              '<div class="bar-label">' + esc(subject) + '</div>' +
-            '</div>'
-          );
-        }).join("");
+    function loadRows(){
+      try{
+        const raw = localStorage.getItem(storageKey());
+        if(!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      }catch(e){
+        return [];
       }
     }
 
-    function esc(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    function saveRows(rows){
+      localStorage.setItem(storageKey(), JSON.stringify(rows));
     }
 
-    addBtn.addEventListener("click", () => {
-      const subject = subjectInput.value.trim();
-      const minutes = Number(minutesInput.value);
-      if (!subject) return alert("과목을 입력해 주세요.");
-      if (!Number.isFinite(minutes) || minutes <= 0) return alert("공부 시간을 분 단위로 입력해 주세요.");
-      const records = loadRecords();
-      records.unshift({ subject, minutes: Math.round(minutes), createdAt: Date.now() });
-      saveRecords(records);
-      subjectInput.value = "";
-      minutesInput.value = "";
-      render();
-      subjectInput.focus();
+    // -------------------------------
+    // Metrics (기전 기반)
+    // -------------------------------
+    // per-row:
+    // amount_ratio = actual/planned
+    // output_per_time = actual/time
+    // focus_eff = output_per_time * (focus/10)
+    // inefficiency_score: (낮을수록 좋음)
+    //  - time 대비 산출 부족(핵심 병목) 0.50
+    //  - 집중도 부족(품질/일관성 병목) 0.30
+    //  - 목표 대비 부족(성과) 0.20
+    // 정규화: output_per_time은 스케일이 과목마다 다를 수 있으므로
+    //         "오늘"의 중앙값 대비 상대 점수를 사용해 과도한 왜곡을 줄임.
+
+    function median(arr){
+      if(arr.length===0) return 0;
+      const s=[...arr].sort((a,b)=>a-b);
+      const mid=Math.floor(s.length/2);
+      return s.length%2 ? s[mid] : (s[mid-1]+s[mid])/2;
+    }
+
+    function clamp(x, a, b){
+      return Math.max(a, Math.min(b, x));
+    }
+
+    function compute(rows){
+      if(rows.length===0){
+        return {
+          totals:{time:0, planned:0, actual:0},
+          agg:{amount_ratio:0, focus_eff:0, ineff:0},
+          per:[],
+          note:'기록 없음'
+        };
+      }
+
+      const outputs = rows.map(r => (r.time_min>0 ? r.actual_amount/r.time_min : 0));
+      const medOut = median(outputs) || 0.000001;
+
+      const per = rows.map(r => {
+        const planned = Math.max(0, Number(r.planned_amount)||0);
+        const actual  = Math.max(0, Number(r.actual_amount)||0);
+        const time    = Math.max(1, Number(r.time_min)||1);
+        const focus   = clamp(Number(r.focus_score)||0, 0, 10);
+
+        const amount_ratio = planned>0 ? actual/planned : 0;
+        const output_per_time = actual/time;
+        const focus_eff = output_per_time * (focus/10);
+
+        // 오늘 중앙값 대비 상대 산출 (0~2로 클램프) → 0~1로 변환
+        const rel = clamp(output_per_time / medOut, 0, 2);
+        const norm_output_bad = 1 - (rel/2); // rel=2(좋음) -> 0, rel=0 -> 1
+
+        const norm_focus_bad = 1 - (focus/10);
+        const norm_amount_bad = 1 - clamp(amount_ratio, 0, 1);
+
+        const ineff = clamp(
+          (norm_output_bad * 0.50) +
+          (norm_focus_bad  * 0.30) +
+          (norm_amount_bad * 0.20),
+          0, 1
+        );
+
+        return {
+          ...r,
+          amount_ratio,
+          output_per_time,
+          focus_eff,
+          ineff
+        };
+      });
+
+      const totals = per.reduce((acc, r) => {
+        acc.time += r.time_min;
+        acc.planned += r.planned_amount;
+        acc.actual += r.actual_amount;
+        return acc;
+      }, {time:0, planned:0, actual:0});
+
+      const amount_ratio_agg = totals.planned>0 ? totals.actual/totals.planned : 0;
+      const focus_eff_agg = totals.time>0 ? (totals.actual/totals.time) * (avg(per.map(x=>x.focus_score))/10) : 0;
+      const ineff_agg = avg(per.map(x=>x.ineff));
+
+      const note = buildInsight(per, totals, amount_ratio_agg, focus_eff_agg, ineff_agg);
+
+      return {
+        totals,
+        agg:{amount_ratio:amount_ratio_agg, focus_eff:focus_eff_agg, ineff:ineff_agg},
+        per,
+        note
+      };
+    }
+
+    function avg(arr){
+      if(arr.length===0) return 0;
+      return arr.reduce((a,b)=>a+b,0)/arr.length;
+    }
+
+    function buildInsight(per, totals, amountRatio, focusEff, ineff){
+      // 병목 해석: ineff 구성요소 중 무엇이 큰지(간단 버전)
+      const avgFocus = avg(per.map(r=>r.focus_score));
+      const avgOut = totals.time>0 ? totals.actual/totals.time : 0;
+
+      // top/bottom subject by focus_eff
+      const bySub = groupBy(per, r=>r.subject || '(미지정)');
+      const subStats = Object.entries(bySub).map(([k, rows])=>{
+        const t = rows.reduce((a,r)=>({time:a.time+r.time_min, planned:a.planned+r.planned_amount, actual:a.actual+r.actual_amount}), {time:0, planned:0, actual:0});
+        const eff = t.time>0 ? (t.actual/t.time) * (avg(rows.map(x=>x.focus_score))/10) : 0;
+        const ir = t.planned>0 ? t.actual/t.planned : 0;
+        const inf = avg(rows.map(x=>x.ineff));
+        return {subject:k, eff, ir, inf, time:t.time};
+      }).sort((a,b)=>b.eff-a.eff);
+
+      const best = subStats[0];
+      const worst = subStats[subStats.length-1];
+
+      const ineffLabel = ineff < 0.33 ? '좋음' : (ineff < 0.66 ? '보통' : '나쁨');
+
+      // 기전적 조언: 어디를 건드리면 출력이 오를지
+      // - output/time 낮음: 작업 단위 쪼개기, 난이도 조절, 방해요인 제거
+      // - focus 낮음: 세션 설계(25~45분), 환경 통제
+      // - amount_ratio 낮음: 목표 스케일 조정
+
+      const adv = [];
+      if(avgOut < 0.12) adv.push('시간 대비 산출이 낮다 → 과제 단위를 더 작게 쪼개고, 난이도/자료 준비를 먼저 최적화.');
+      if(avgFocus < 6.0) adv.push('집중도가 낮다 → 세션 길이를 줄이고(25–40분), 방해요인을 물리적으로 차단.');
+      if(amountRatio < 0.8) adv.push('목표 대비 달성이 낮다 → 목표량을 현실적인 스케일로 재조정하거나, 목표를 "단계형"으로 분해.');
+      if(adv.length===0) adv.push('핵심 지표가 안정적이다 → 같은 루틴을 유지하며 과목 간 편차만 줄이는 방향이 효율적.');
+
+      return `
+<b>요약</b>
+<br>• 총 ${Math.round(totals.time)}분 / 실제량 ${fmt(totals.actual)} / 달성률 ${pct(amountRatio)}
+<br>• 비효율 점수: <b>${ineff.toFixed(2)}</b> (${ineffLabel}) — 낮을수록 좋음
+<br><br><b>가장 잘 나온 과목</b>: ${best ? best.subject : '-'} (집중보정 효율 ${best ? best.eff.toFixed(3) : '-'})
+<br><b>개선이 큰 과목</b>: ${worst ? worst.subject : '-'} (집중보정 효율 ${worst ? worst.eff.toFixed(3) : '-'})
+<br><br><b>기전 기반 처방</b>
+<br>• ${adv.join('<br>• ')}
+      `.trim();
+    }
+
+    function groupBy(arr, keyFn){
+      return arr.reduce((m, x)=>{
+        const k = keyFn(x);
+        (m[k] ||= []).push(x);
+        return m;
+      }, {});
+    }
+
+    function pct(x){
+      if(!isFinite(x)) return '0.0%';
+      return `${(x*100).toFixed(1)}%`;
+    }
+
+    function fmt(x){
+      if(!isFinite(x)) return '0';
+      const s = (Math.round(x*100)/100).toString();
+      return s;
+    }
+
+    // -------------------------------
+    // UI render
+    // -------------------------------
+    let rows = loadRows();
+
+    function renderLog(){
+      const body = $('logBody');
+      body.innerHTML = '';
+      rows.forEach((r, idx)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(r.subject || '')}</td>
+          <td>${fmt(r.planned_amount)}</td>
+          <td>${fmt(r.actual_amount)}</td>
+          <td>${Math.round(r.time_min)}</td>
+          <td>${fmt(r.focus_score)}</td>
+          <td style="text-align:right">
+            <button class="secondary" data-del="${idx}" style="padding:7px 9px; border-radius:10px; font-size:11px">삭제</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+
+      $('countBadge').textContent = `${rows.length}개 항목`;
+
+      body.querySelectorAll('button[data-del]').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const i = Number(e.currentTarget.getAttribute('data-del'));
+          rows.splice(i,1);
+          saveRows(rows);
+          toast('삭제됨');
+          renderLog();
+          renderAll();
+        });
+      });
+    }
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#039;');
+    }
+
+    function setStatus(label, kind){
+      const b = $('statusBadge');
+      b.textContent = label;
+      b.classList.remove('good','bad','warn');
+      if(kind) b.classList.add(kind);
+    }
+
+    function renderAll(){
+      const out = compute(rows);
+
+      // metrics
+      $('mTotalTime').textContent = `${Math.round(out.totals.time)} min`;
+      $('mTotalActual').textContent = fmt(out.totals.actual);
+      $('mAmountRatio').textContent = pct(out.agg.amount_ratio);
+      $('mFocusEff').textContent = out.agg.focus_eff.toFixed(3);
+
+      const ineff = out.agg.ineff;
+      const badge = $('mIneffBadge');
+      badge.textContent = ineff.toFixed(2);
+      badge.classList.remove('good','bad','warn');
+      if(rows.length===0){
+        setStatus('대기', null);
+        badge.classList.add('warn');
+      }else if(ineff < 0.33){
+        setStatus('좋음', 'good');
+        badge.classList.add('good');
+      }else if(ineff < 0.66){
+        setStatus('보통', 'warn');
+        badge.classList.add('warn');
+      }else{
+        setStatus('나쁨', 'bad');
+        badge.classList.add('bad');
+      }
+
+      $('ineffBar').style.width = `${Math.round(ineff*100)}%`;
+      $('insight').innerHTML = out.note;
+
+      drawChart(out);
+    }
+
+    // -------------------------------
+    // Canvas chart: 과목별 (집중보정 효율, 달성률, 비효율)
+    // -------------------------------
+    function drawChart(out){
+      const c = $('chart');
+      const ctx = c.getContext('2d');
+
+      // High-DPI
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = c.clientWidth;
+      const cssH = 260;
+      c.style.height = cssH + 'px';
+      c.width = Math.floor(cssW * dpr);
+      c.height = Math.floor(cssH * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+
+      // clear
+      ctx.clearRect(0,0,cssW,cssH);
+
+      // Empty state
+      if(out.per.length===0){
+        ctx.fillStyle = 'rgba(233,238,248,.8)';
+        ctx.font = '700 14px ui-sans-serif, system-ui';
+        ctx.fillText('기록을 추가하면 과목별 효율이 표시됩니다.', 18, 36);
+        ctx.fillStyle = 'rgba(159,176,201,.9)';
+        ctx.font = '12px ui-sans-serif, system-ui';
+        ctx.fillText('오른쪽 위의 “+ 추가” 버튼으로 항목을 입력하세요.', 18, 58);
+        return;
+      }
+
+      // group by subject
+      const bySub = out.per.reduce((m, r)=>{
+        const k = r.subject || '(미지정)';
+        (m[k] ||= []).push(r);
+        return m;
+      }, {});
+
+      const stats = Object.entries(bySub).map(([subject, rows])=>{
+        const t = rows.reduce((a,r)=>({time:a.time+r.time_min, planned:a.planned+r.planned_amount, actual:a.actual+r.actual_amount}), {time:0, planned:0, actual:0});
+        const avgFocus = avg(rows.map(x=>x.focus_score));
+        const eff = t.time>0 ? (t.actual/t.time) * (avgFocus/10) : 0;
+        const ir = t.planned>0 ? t.actual/t.planned : 0;
+        const inf = avg(rows.map(x=>x.ineff));
+        return {subject, eff, ir, inf, time:t.time};
+      }).sort((a,b)=>b.eff-a.eff);
+
+      // layout
+      const pad = 16;
+      const top = 18;
+      const left = 16;
+      const right = cssW - 16;
+      const bottom = cssH - 18;
+      const w = right - left;
+      const h = bottom - top;
+
+      // axes labels
+      ctx.fillStyle = 'rgba(233,238,248,.85)';
+      ctx.font = '700 13px ui-sans-serif, system-ui';
+      ctx.fillText('과목별 집중보정 효율 (막대) + 달성률(점) + 비효율(작을수록 좋음)', left, top);
+
+      // chart area
+      const chartTop = top + 22;
+      const chartH = h - 30;
+      const chartBottom = chartTop + chartH;
+
+      // grid lines
+      ctx.strokeStyle = 'rgba(255,255,255,.08)';
+      ctx.lineWidth = 1;
+      for(let i=0;i<=4;i++){
+        const y = chartTop + (chartH*(i/4));
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+      }
+
+      // scaling
+      const maxEff = Math.max(...stats.map(s=>s.eff), 0.0001);
+      const n = stats.length;
+      const gap = 10;
+      const barW = Math.max(18, (w - gap*(n-1)) / n);
+
+      // draw bars
+      stats.forEach((s, i)=>{
+        const x = left + i*(barW+gap);
+        const barH = (s.eff / maxEff) * (chartH * 0.82);
+        const y = chartBottom - barH;
+
+        // bar fill (no hardcoded colors? Using rgba is still a color; but user didn't restrict here.
+        // We'll keep minimal palette consistent with CSS variables.
+        const grad = ctx.createLinearGradient(0, y, 0, chartBottom);
+        grad.addColorStop(0, 'rgba(110,168,254,.85)');
+        grad.addColorStop(1, 'rgba(55,214,122,.65)');
+        ctx.fillStyle = grad;
+        roundRect(ctx, x, y, barW, barH, 10);
+        ctx.fill();
+
+        // ineff overlay (smaller is better): draw a thin horizontal marker
+        const infY = chartTop + (s.inf * (chartH * 0.82));
+        ctx.strokeStyle = 'rgba(255,77,109,.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x+3, chartTop + 6 + (s.inf*(chartH*0.82)) );
+        ctx.lineTo(x+barW-3, chartTop + 6 + (s.inf*(chartH*0.82)) );
+        ctx.stroke();
+
+        // achievement dot (0~1) near top area
+        const dotY = chartBottom - (clamp(s.ir,0,1) * (chartH * 0.82));
+        ctx.fillStyle = 'rgba(255,183,3,.9)';
+        ctx.beginPath();
+        ctx.arc(x + barW/2, dotY, 3.2, 0, Math.PI*2);
+        ctx.fill();
+
+        // labels
+        ctx.fillStyle = 'rgba(233,238,248,.85)';
+        ctx.font = '12px ui-sans-serif, system-ui';
+        const label = s.subject.length>8 ? s.subject.slice(0,8)+'…' : s.subject;
+        const tx = x + barW/2 - ctx.measureText(label).width/2;
+        ctx.fillText(label, tx, bottom);
+
+        ctx.fillStyle = 'rgba(159,176,201,.9)';
+        ctx.font = '11px ui-sans-serif, system-ui';
+        const v = s.eff.toFixed(3);
+        const vtx = x + barW/2 - ctx.measureText(v).width/2;
+        ctx.fillText(v, vtx, y - 6);
+      });
+
+      // legend
+      ctx.fillStyle = 'rgba(159,176,201,.9)';
+      ctx.font = '11px ui-sans-serif, system-ui';
+      ctx.fillText('막대=집중보정 효율   ●=달성률(0~1)   ─=비효율(0~1, 낮을수록 좋음)', left, chartTop + chartH + 18);
+    }
+
+    function roundRect(ctx, x, y, w, h, r){
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr, y);
+      ctx.arcTo(x+w, y, x+w, y+h, rr);
+      ctx.arcTo(x+w, y+h, x, y+h, rr);
+      ctx.arcTo(x, y+h, x, y, rr);
+      ctx.arcTo(x, y, x+w, y, rr);
+      ctx.closePath();
+    }
+
+    // -------------------------------
+    // CSV export
+    // -------------------------------
+    function exportCSV(){
+      if(rows.length===0){ toast('내보낼 데이터가 없음'); return; }
+      const header = ['date','subject','planned_amount','actual_amount','study_time_min','focus_score'];
+      const d = todayKey();
+      const lines = [header.join(',')];
+      rows.forEach(r=>{
+        const row = [
+          d,
+          safeCSV(r.subject || ''),
+          r.planned_amount,
+          r.actual_amount,
+          r.time_min,
+          r.focus_score
+        ];
+        lines.push(row.join(','));
+      });
+      const blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `study_${d}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast('CSV 다운로드');
+    }
+
+    function safeCSV(s){
+      const str = String(s).replaceAll('"','""');
+      return `"${str}"`;
+    }
+
+    // -------------------------------
+    // Events
+    // -------------------------------
+    function readForm(){
+      const subject = $('subject').value.trim() || '(미지정)';
+      const planned = Number($('planned').value);
+      const actual  = Number($('actual').value);
+      const time    = Number($('time').value);
+      const focus   = Number($('focus').value);
+
+      // validate
+      if(!isFinite(planned) || planned < 0) return {err:'목표량이 올바르지 않음'};
+      if(!isFinite(actual)  || actual  < 0) return {err:'실제량이 올바르지 않음'};
+      if(!isFinite(time)    || time    < 1) return {err:'공부시간은 1분 이상'};
+      if(!isFinite(focus)   || focus   < 0 || focus > 10) return {err:'집중도는 0~10'};
+
+      return {
+        subject,
+        planned_amount: planned,
+        actual_amount: actual,
+        time_min: time,
+        focus_score: focus,
+        ts: Date.now()
+      };
+    }
+
+    $('addBtn').addEventListener('click', ()=>{
+      const r = readForm();
+      if(r.err){ toast(r.err); return; }
+      rows.push(r);
+      saveRows(rows);
+      toast('추가됨');
+      renderLog();
+      renderAll();
     });
 
-    recordList.addEventListener("click", (e) => {
-      if (!(e.target instanceof HTMLElement)) return;
-      if (!e.target.matches(".del")) return;
-      const i = Number(e.target.dataset.i);
-      if (!Number.isInteger(i)) return;
-      const records = loadRecords();
-      records.splice(i, 1);
-      saveRecords(records);
-      render();
+    $('analyzeBtn').addEventListener('click', ()=>{
+      renderAll();
+      toast('분석 갱신');
     });
 
-    targetInput.addEventListener("change", () => {
-      const v = Math.max(1, Number(targetInput.value) || 300);
-      targetInput.value = String(v);
-      saveTarget(v);
-      render();
+    $('exportBtn').addEventListener('click', exportCSV);
+
+    $('clearBtn').addEventListener('click', ()=>{
+      if(rows.length===0){ toast('삭제할 기록이 없음'); return; }
+      // confirm without blocking prompt: minimal check
+      const ok = confirm('오늘 기록을 모두 삭제할까요?');
+      if(!ok) return;
+      rows = [];
+      saveRows(rows);
+      toast('초기화됨');
+      renderLog();
+      renderAll();
     });
 
-    targetInput.value = String(loadTarget());
-    render();
+    // re-render on resize
+    window.addEventListener('resize', ()=>renderAll());
+
+    // init
+    $('todayLabel').textContent = todayKey();
+    renderLog();
+    renderAll();
   </script>
 </body>
 </html>
